@@ -167,14 +167,15 @@ test('coach findings that quote words the user never wrote are flagged', () => {
   assert.deepEqual(r.findings.map((f) => f.verified), [true, false, true]);
 });
 
-test('runCoach sends a forced tool call and parses the review; errors are readable', async () => {
+test('runCoach requests structured JSON output and parses the review; errors are readable', async () => {
   const p = through(CDH.newProject(), 'customer');
   let sent;
-  const ok = async (url, init) => { sent = { url, init, body: JSON.parse(init.body) }; return { ok: true, json: async () => ({ content: [{ type: 'tool_use', name: 'submit_review', input: { verdict: 'needs_work', headline: 'h', findings: [], questions: [] } }] }) }; };
+  const ok = async (url, init) => { sent = { url, init, body: JSON.parse(init.body) }; return { ok: true, json: async () => ({ content: [{ type: 'text', text: JSON.stringify({ verdict: 'needs_work', headline: 'h', findings: [], questions: [] }) }] }) }; };
   const r = await CDH.runCoach(p, 'customer', { apiKey: 'k', model: 'm', fetchImpl: ok });
   assert.equal(r.verdict, 'needs_work');
   assert.equal(sent.url, 'https://api.anthropic.com/v1/messages');
-  assert.deepEqual(sent.body.tool_choice, { type: 'tool', name: 'submit_review' });
+  assert.equal(sent.body.output_config.format.type, 'json_schema');
+  assert.equal(sent.body.tool_choice, undefined);
   assert.equal(sent.init.headers['anthropic-dangerous-direct-browser-access'], 'true');
   assert.ok(!sent.body.messages[0].content.includes('interviews'));
   await assert.rejects(CDH.runCoach(p, 'customer', { apiKey: '', model: 'm', fetchImpl: ok }), /API key/);

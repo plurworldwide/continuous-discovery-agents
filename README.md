@@ -77,7 +77,7 @@ The same files also load in a browser with plain `<script>` tags in this order: 
 | [`agents/model.js`](agents/model.js) | The project data and safe add, remove, archive operations |
 | [`agents/rules.js`](agents/rules.js) | The gates: `validate`, `stepStates`, `completeStep` |
 | [`agents/tree.js`](agents/tree.js) | The tree builder and Markdown export |
-| [`agents/coach.js`](agents/coach.js) | One prompt per agent, the forced JSON review, the API call, quote checking |
+| [`agents/coach.js`](agents/coach.js) | One prompt per agent, the structured JSON review, the API call, quote checking |
 | [`AGENTS.md`](AGENTS.md) | Every agent's instructions, generated with `npm run prompts` |
 | [`tests/workflow.test.js`](tests/workflow.test.js) | `npm test`; the fixture is placeholder text used only to exercise the rules |
 

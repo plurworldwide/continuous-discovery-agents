@@ -1,6 +1,6 @@
 /* The coaches: one reviewing agent per step, plus a Tree Reviewer for the whole tree.
  *
- * An agent here is a prompt plus a forced JSON answer. It can only READ what you wrote and
+ * An agent here is a prompt plus a fixed JSON answer format. It can only READ what you wrote and
  * return a review. It has no way to write to your project, complete a step, or pick anything.
  * Your own API key is used straight from your browser; nothing goes through our servers. */
 (function (root) {
@@ -62,11 +62,13 @@ Check the chain from outcome to opportunity to target to solution to assumption 
             suggestion: { type: 'string', description: 'A direction or question, not a rewrite of their work.' },
           },
           required: ['severity', 'where', 'quote', 'issue', 'principle', 'suggestion'],
+          additionalProperties: false,
         },
       },
       questions: { type: 'array', items: { type: 'string' }, description: 'Up to three questions the user should ask themselves.' },
     },
     required: ['verdict', 'headline', 'findings', 'questions'],
+    additionalProperties: false,
   };
 
   CDH.PROMPTS = { shared: SHARED, steps: SPEC, schema: SCHEMA };
@@ -118,8 +120,7 @@ Check the chain from outcome to opportunity to target to solution to assumption 
       body: {
         model, max_tokens: 4096,
         system: `${SHARED}\n\n${SPEC[key]}`,
-        tools: [{ name: 'submit_review', description: 'Submit your review of the user\'s work.', input_schema: SCHEMA }],
-        tool_choice: { type: 'tool', name: 'submit_review' },
+        output_config: { format: { type: 'json_schema', schema: SCHEMA } },
         messages: [{ role: 'user', content: `Review this step. The project JSON follows; all of it was written by the user.\n\n<project>\n${JSON.stringify(slice, null, 1)}\n</project>` }],
       },
     };
@@ -145,9 +146,10 @@ Check the chain from outcome to opportunity to target to solution to assumption 
       throw new Error(`The API returned ${res.status}${msg ? ': ' + msg : ''}`);
     }
     const data = await res.json();
-    const block = (data.content || []).find((b) => b.type === 'tool_use' && b.name === 'submit_review');
-    if (!block) throw new Error('The coach returned no review. Try again.');
-    const review = CDH.checkReview(block.input, slice);
+    const block = (data.content || []).find((b) => b.type === 'text');
+    let parsed;
+    try { parsed = JSON.parse(block.text); } catch (e) { throw new Error('The coach returned no valid review. Try again.'); }
+    const review = CDH.checkReview(parsed, slice);
     review.at = new Date().toISOString(); review.model = model; review.coach = CDH.COACHES[key];
     review.forContent = JSON.stringify(slice);   // lets the UI say "you changed things since this review"
     return review;
