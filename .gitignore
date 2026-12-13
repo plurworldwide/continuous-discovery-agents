@@ -1,0 +1,24 @@
+# local only
+.env
+.claude/
+node_modules/
+.DS_Store
+
+# leftovers of the previous Python version (never committed)
+cda/
+data/
+.venv/
+__pycache__/
+.pytest_cache/
+.playwright-mcp/
+
+# the earlier local Python app, kept on disk but not part of this repository
+hello_agent.py
+requirements.txt
+.env.example
+tests/__init__.py
+tests/test_lab.py
+tests/test_rules.py
+tests/test_tools.py
+tests/test_tree.py
+tests/test_workspaces.py
