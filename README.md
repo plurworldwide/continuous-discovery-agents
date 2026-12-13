@@ -1,6 +1,6 @@
 # Continuous Discovery Agents
 
-Agents that walk a product person through Teresa Torres' continuous discovery method, one gated step at a time, and build their **Opportunity Solution Tree** from what they write. This repository contains the agent code only: no user interface, no sample data, no simulated customers.
+Agents that walk a user through Teresa Torres' continuous discovery method, one gated step at a time, and build their **Opportunity Solution Tree** from what they write. This repository contains the agent code only: no user interface, no sample data, no simulated customers.
 
 **The user writes everything. The code enforces the order. The agents only review.**
 
