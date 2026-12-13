@@ -80,6 +80,14 @@ The same files also load in a browser with plain `<script>` tags in this order: 
 | [`AGENTS.md`](AGENTS.md) | Every agent's instructions, generated with `npm run prompts` |
 | [`tests/workflow.test.js`](tests/workflow.test.js) | `npm test`; the fixture is placeholder text used only to exercise the rules |
 
+## Three ways to use it
+
+1. **Through Claude Code, as the interface.** The user clones the repo, opens it in Claude Code and says "guide me through the next step". Claude Code calls the functions in `agents/`. It can read the user's answers and tell them what is missing, but it can't write their content or skip a gate. The user needs Claude Code installed. Claude Code can give each review itself by following the instructions in [AGENTS.md](AGENTS.md); `runCoach` is the alternative and needs an Anthropic API key.
+2. **A developer wraps it in an app.** A developer builds a form-based page or tool on top of `agents/`. The user then just uses that page.
+3. **A script or the Node console.** The user calls `newProject`, `completeStep`, `buildTree` and `runCoach` directly. That works, but it is too technical for most users.
+
+The library does not save anything. Whoever wraps it must store the project as JSON between sessions.
+
 ## Limits
 
 - The agents cannot talk to customers. The user runs the interviews and tests.
