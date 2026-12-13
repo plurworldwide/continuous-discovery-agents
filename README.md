@@ -72,6 +72,7 @@ The same files also load in a browser with plain `<script>` tags in this order: 
 
 | File | Purpose |
 | --- | --- |
+| [`discover.js`](discover.js) | The command-line tool |
 | [`agents/framework.js`](agents/framework.js) | The ten steps and the rule numbers (guard-rails you can change) |
 | [`agents/model.js`](agents/model.js) | The project data and safe add, remove, archive operations |
 | [`agents/rules.js`](agents/rules.js) | The gates: `validate`, `stepStates`, `completeStep` |
@@ -80,11 +81,21 @@ The same files also load in a browser with plain `<script>` tags in this order: 
 | [`AGENTS.md`](AGENTS.md) | Every agent's instructions, generated with `npm run prompts` |
 | [`tests/workflow.test.js`](tests/workflow.test.js) | `npm test`; the fixture is placeholder text used only to exercise the rules |
 
+## The command-line tool
+
+```powershell
+node discover.js my-project.json
+```
+
+It shows the ten steps, your tree, and the next step with what is still missing, then lets you work on a step (`w`), complete it (`c`), ask its coach (`r`), review the whole tree (`a`), jump to an earlier step (`1`-`10`), export the tree as Markdown (`m`), start the next round (`n`) or quit (`q`). Everything you type is saved to the project file after each change, so you can stop and resume. Press Enter to keep a value shown in brackets; for long text such as a story, end with a line containing only a dot, or give `@notes.txt` to read a file. Locked steps refuse to open, exactly as in the library.
+
+The coaches need an Anthropic API key in the environment: `$env:ANTHROPIC_API_KEY="sk-ant-..."` in PowerShell. Without it, everything else works.
+
 ## Three ways to use it
 
 1. **Through Claude Code, as the interface.** The user clones the repo, opens it in Claude Code and says "guide me through the next step". Claude Code calls the functions in `agents/`. It can read the user's answers and tell them what is missing, but it can't write their content or skip a gate. The user needs Claude Code installed. Claude Code can give each review itself by following the instructions in [AGENTS.md](AGENTS.md); `runCoach` is the alternative and needs an Anthropic API key.
 2. **A developer wraps it in an app.** A developer builds a form-based page or tool on top of `agents/`. The user then just uses that page.
-3. **A script or the Node console.** The user calls `newProject`, `completeStep`, `buildTree` and `runCoach` directly. That works, but it is too technical for most users.
+3. **The command-line tool above, or a script.** The user calls `newProject`, `completeStep`, `buildTree` and `runCoach` directly. That works, but it is too technical for most users.
 
 The library does not save anything. Whoever wraps it must store the project as JSON between sessions.
 

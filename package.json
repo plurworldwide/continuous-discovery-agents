@@ -4,5 +4,6 @@
   "private": true,
   "main": "agents/index.js",
   "description": "Step-gated agents that guide a team through Teresa Torres' Opportunity Solution Tree method.",
-  "scripts": { "test": "node --test tests/workflow.test.js", "prompts": "node scripts/export-prompts.js" }
+  "bin": { "discover": "discover.js" },
+  "scripts": { "start": "node discover.js", "test": "node --test tests/workflow.test.js", "prompts": "node scripts/export-prompts.js" }
 }
